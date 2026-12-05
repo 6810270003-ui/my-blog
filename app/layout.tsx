@@ -2,15 +2,24 @@
 import Link from "next/link";
 import "./globals.css";
 import type { Metadata } from "next";
+import { cookies } from "next/headers"; // 1. นำเข้า cookies
+import LogoutButton from "@/components/logoutbtn";
+
 export const metadata: Metadata = {
   title: { template: "%s | My Blog", default: "My Blog" },
   description: "บล็อกส่วนตัว สร้างด้วย Next.js + TypeScript",
 };
-export default function RootLayout({
+
+// 2. เติม async หน้า function
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // 3. อ่านค่า cookie ชื่อ "session"
+  const cookieStore = await cookies();
+  const session = cookieStore.get("session")?.value;
+
   return (
     <html lang="th">
       <body className="bg-gray-50 min-h-screen">
@@ -21,7 +30,7 @@ export default function RootLayout({
           >
             📝 My Blog
           </Link>
-          <div className="flex gap-4 ml-4">
+          <div className="flex gap-4 ml-4 items-center w-full">
             <Link
               href="/courses"
               className="hover:text-blue-300 transition-colors"
@@ -46,9 +55,31 @@ export default function RootLayout({
             >
               เกี่ยวกับ
             </Link>
+            <Link
+              href="/calculator"
+              className="hover:text-blue-300 transition-colors"
+            >
+              เครื่องคำนวน
+            </Link>
+
+            {/* 4. ดันปุ่มไปทางขวา และสลับปุ่มตามสถานะ Login */}
+            <div className="ml-auto">
+              {session ? (
+                <LogoutButton />
+              ) : (
+                <Link
+                  href="/login"
+                  className="bg-sky-500 hover:bg-sky-600 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                >
+                  เข้าสู่ระบบ
+                </Link>
+              )}
+            </div>
           </div>
         </nav>
+
         <div className="max-w-4xl mx-auto py-8 px-4">{children}</div>
+
         <footer className="text-center py-6 text-gray-400 text-sm border-t mt-8">
           <p>© 2026 My Blog — สร้างด้วย Next.js + TypeScript</p>
           <p className="mt-1">0214321 Web App Design & Development</p>
